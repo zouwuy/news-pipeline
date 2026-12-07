@@ -1,0 +1,22 @@
+name: Offline tests
+on: [push, pull_request]
+permissions:
+  contents: read
+jobs:
+  regression:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    strategy:
+      matrix:
+        python: ['3.11', '3.12']
+    steps:
+      - uses: actions/checkout@v6
+      - uses: actions/setup-python@v6
+        with:
+          python-version: ${{ matrix.python }}
+      - run: python -m pip install -r requirements-dev.txt
+      - run: python -m pytest -q --cov=crawler --cov-fail-under=90
+      - run: python src/demo.py
+      - run: python src/app.py depth-offline
+      - run: python src/app.py hot-offline
+      - run: python tools/audit_data.py
